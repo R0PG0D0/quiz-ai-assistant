@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>答题卡自动下一题测试页</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #f5f7fb;
+        color: #172033;
+      }
+
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 220px;
+        gap: 20px;
+        width: min(980px, calc(100vw - 32px));
+        margin: 32px auto;
+      }
+
+      .question-panel,
+      .answer-card {
+        border: 1px solid #d9e0ea;
+        border-radius: 8px;
+        background: #fff;
+        padding: 18px;
+      }
+
+      h1,
+      h2 {
+        margin: 0 0 14px;
+        letter-spacing: 0;
+      }
+
+      .meta {
+        margin-bottom: 12px;
+        color: #64748b;
+        font-size: 14px;
+      }
+
+      .options {
+        display: grid;
+        gap: 10px;
+      }
+
+      .option {
+        display: block;
+        border: 1px solid #ccd6e3;
+        border-radius: 6px;
+        padding: 12px;
+        cursor: pointer;
+      }
+
+      .option.selected {
+        border-color: #1f7a5c;
+        background: #e9f7ef;
+      }
+
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+      }
+
+      .question-number {
+        min-height: 38px;
+        border: 1px solid #ccd6e3;
+        border-radius: 6px;
+        background: #fff;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .question-number.active {
+        border-color: #2563eb;
+        background: #dbeafe;
+      }
+
+      .question-number.answered {
+        border-color: #16a34a;
+        background: #dcfce7;
+      }
+
+      .footer-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 16px;
+      }
+
+      #runHarness {
+        min-height: 40px;
+        border: 0;
+        border-radius: 6px;
+        padding: 0 18px;
+        background: #1f7a5c;
+        color: #fff;
+        cursor: pointer;
+        font-weight: 700;
+        margin-right: 10px;
+      }
+
+      #nextBtn {
+        min-height: 40px;
+        border: 0;
+        border-radius: 6px;
+        padding: 0 18px;
+        background: #2d5f88;
+        color: #fff;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      #nextBtn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      #testResult {
+        min-height: 64px;
+        margin-top: 16px;
+        white-space: pre-wrap;
+        color: #475467;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="question-panel">
+        <h1>自动答题测试</h1>
+        <div id="questionMeta" class="meta"></div>
+        <h2 id="questionText"></h2>
+        <div id="options" class="options"></div>
+        <div class="footer-actions">
+          <button id="runHarness" type="button">运行自动测试</button>
+          <button id="nextBtn" type="button" disabled>下一题</button>
+        </div>
+        <pre id="testResult"></pre>
+      </section>
+
+      <aside class="answer-card" aria-label="答题卡">
+        <h2>答题卡</h2>
+        <div id="cardGrid" class="card-grid"></div>
+      </aside>
+    </main>
+
+    <script>
+      window.chrome = {
+        runtime: {
+          onMessage: {
+            addListener() {}
+          }
+        }
+      };
+    </script>
+    <script src="../utils/domMatcher.js"></script>
+    <script src="../content.js"></script>
+    <script>
+      window.__quizAiHarness = {
+        clickAnswer: handleClickAnswer,
+        clickNext: handleClickNext
+      };
+    </script>
+    <script>
+      const questions = [
+        { question: "第 1 题：请选择 Beta", options: ["Alpha", "Beta", "Gamma"] },
+        { question: "第 2 题：请选择 Green", options: ["Red", "Green", "Blue"] },
+        { question: "第 3 题：请选择 Cat", options: ["Dog", "Cat", "Bird"] },
+        { question: "第 4 题：请选择 East", options: ["West", "North", "East"] },
+        { question: "第 5 题：请选择 Seven", options: ["Six", "Seven", "Eight"] }
+      ];
+      const answers = {};
+      let current = 1;
+
+      const questionMeta = document.getElementById("questionMeta");
+      const questionText = document.getElementById("questionText");
+      const options = document.getElementById("options");
+      const cardGrid = document.getElementById("cardGrid");
+      const nextBtn = document.getElementById("nextBtn");
+      const runHarness = document.getElementById("runHarness");
+      const testResult = document.getElementById("testResult");
+
+      function render() {
+        const item = questions[current - 1];
+        questionMeta.textContent = `第 ${current} 题 / 共 ${questions.length} 题`;
+        questionText.textContent = item.question;
+        options.innerHTML = "";
+        item.options.forEach((option) => {
+          const label = document.createElement("label");
+          label.className = `option ${answers[current] === option ? "selected" : ""}`;
+          label.innerHTML = `<input type="radio" name="answer-${current}" value="${option}"> ${option}`;
+          label.addEventListener("click", () => {
+            answers[current] = option;
+            label.classList.add("selected");
+            document.querySelector(`.question-number[data-number="${current}"]`)?.classList.add("answered");
+            nextBtn.disabled = current >= questions.length;
+          });
+          options.appendChild(label);
+        });
+        renderCard();
+      }
+
+      function renderCard() {
+        cardGrid.innerHTML = "";
+        for (let index = 1; index <= questions.length; index += 1) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `question-number ${index === current ? "active" : ""} ${answers[index] ? "answered" : ""}`;
+          button.dataset.number = String(index);
+          button.textContent = String(index);
+          button.addEventListener("click", () => {
+            current = index;
+            nextBtn.disabled = current >= questions.length || !answers[current];
+            render();
+          });
+          cardGrid.appendChild(button);
+        }
+      }
+
+      nextBtn.addEventListener("click", () => {
+        if (current < questions.length) {
+          current += 1;
+          render();
+        }
+      });
+
+      runHarness.addEventListener("click", async () => {
+        const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+        const output = { steps: [] };
+        for (const answerText of ["Beta", "Green", "Cat", "East"]) {
+          const before = questionMeta.textContent;
+          const result = await window.__quizAiHarness.clickAnswer({
+            answerText,
+            threshold: 0.5,
+            delay: 50,
+            autoNext: true,
+            nextDelay: 150
+          });
+          await sleep(350);
+          output.steps.push({
+            answerText,
+            before,
+            result,
+            after: questionMeta.textContent
+          });
+        }
+        output.finalQuestion = questionMeta.textContent;
+        testResult.textContent = JSON.stringify(output, null, 2);
+      });
+
+      render();
+    </script>
+  </body>
+</html>

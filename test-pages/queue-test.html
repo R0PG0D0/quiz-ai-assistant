@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Queue Test</title>
+    <style>
+      body {
+        margin: 0;
+        background: #111315;
+        color: #d7dde6;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      main {
+        width: min(980px, calc(100vw - 48px));
+        margin: 24px auto;
+      }
+
+      .question-card {
+        min-height: 320px;
+        margin-bottom: 24px;
+        border-radius: 8px;
+        background: #1f2125;
+        padding: 24px;
+      }
+
+      .option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 42px;
+        cursor: pointer;
+      }
+
+      .badge {
+        display: inline-grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border: 1px solid #48505a;
+        border-radius: 999px;
+      }
+
+      .option.selected .badge {
+        border-color: #4f7cff;
+        background: #4f7cff;
+        color: #fff;
+      }
+
+      #runQueueHarness {
+        position: fixed;
+        right: 18px;
+        top: 18px;
+        z-index: 20;
+        min-height: 40px;
+        border: 0;
+        border-radius: 6px;
+        padding: 0 14px;
+        background: #1f7a5c;
+        color: #fff;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      #testResult {
+        position: fixed;
+        right: 18px;
+        top: 70px;
+        z-index: 20;
+        width: 420px;
+        max-height: 320px;
+        overflow: auto;
+        border-radius: 6px;
+        background: #fff;
+        color: #172033;
+        padding: 10px;
+        font-size: 12px;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <button id="runQueueHarness" type="button">Run queue test</button>
+    <pre id="testResult"></pre>
+    <main id="questionList"></main>
+
+    <script>
+      window.chrome = { runtime: { onMessage: { addListener() {} } } };
+    </script>
+    <script src="../utils/domMatcher.js"></script>
+    <script src="../content.js"></script>
+    <script>
+      const questions = [
+        ["Question 1: choose 4 item", ["1 item", "2 item", "3 item", "4 item"]],
+        ["Question 2: choose B item", ["A item", "B item", "C item", "D item"]],
+        ["Question 3: choose C item", ["A item", "B item", "C item", "D item"]],
+        ["Question 4: choose A item", ["A item", "B item", "C item", "D item"]]
+      ];
+      const list = document.getElementById("questionList");
+      const result = document.getElementById("testResult");
+
+      questions.forEach(([question, options], index) => {
+        const card = document.createElement("section");
+        card.className = "question-card";
+        card.innerHTML = `<h2>${index + 1}. ${question}</h2>`;
+        options.forEach((option, optionIndex) => {
+          const label = document.createElement("label");
+          label.className = "option";
+          label.innerHTML = `<span class="badge">${String.fromCharCode(65 + optionIndex)}</span><span>${option}</span><input type="radio" name="q-${index + 1}" hidden>`;
+          label.addEventListener("click", () => label.classList.add("selected"));
+          card.appendChild(label);
+        });
+        list.appendChild(card);
+      });
+
+      document.getElementById("runQueueHarness").addEventListener("click", async () => {
+        window.scrollTo(0, 0);
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        const completedQuestions = [];
+        const output = { steps: [] };
+        for (const answerText of ["4 item", "B item", "C item", "A item"]) {
+          const focus = await focusNextUncompletedQuestion({ completedQuestions });
+          const region = await getCurrentQuestionRegion({ currentQuestionNumber: focus.currentQuestion });
+          const click = await handleClickAnswer({
+            answerText,
+            threshold: 0.5,
+            delay: 50,
+            autoNext: false,
+            restrictToCurrentQuestion: true,
+            currentQuestionNumber: focus.currentQuestion
+          });
+          if (click.success && focus.currentQuestion) {
+            completedQuestions.push(focus.currentQuestion);
+          }
+          output.steps.push({
+            expectedAnswer: answerText,
+            focusQuestion: focus.currentQuestion,
+            regionQuestion: region.currentQuestion,
+            clickedText: click.elementText,
+            success: click.success,
+            completedQuestions: completedQuestions.slice(),
+            topText: document.elementFromPoint(120, 120)?.closest(".question-card")?.innerText.slice(0, 40)
+          });
+          await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+        output.finalFocus = await focusNextUncompletedQuestion({ completedQuestions });
+        output.selected = Array.from(document.querySelectorAll(".question-card")).map((card, index) => ({
+          question: index + 1,
+          selected: card.querySelector(".option.selected")?.innerText.replace(/\s+/g, " ").trim() || ""
+        }));
+        result.textContent = JSON.stringify(output, null, 2);
+      });
+    </script>
+  </body>
+</html>

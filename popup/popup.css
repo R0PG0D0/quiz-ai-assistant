@@ -1,0 +1,167 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 360px;
+  margin: 0;
+  color: #16202a;
+  background: #f7f8f4;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.popup-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.top-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+p {
+  margin: 0;
+}
+
+#providerHint {
+  margin-top: 4px;
+  color: #667085;
+  font-size: 12px;
+}
+
+.icon-button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #d8ded2;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.field-label {
+  color: #475467;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.select {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid #cfd8c7;
+  border-radius: 6px;
+  padding: 0 10px;
+  background: #fff;
+  color: #16202a;
+  font-size: 14px;
+}
+
+button {
+  font: inherit;
+}
+
+.primary-action {
+  min-height: 48px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 12px;
+  background: #1f7a5c;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 750;
+  letter-spacing: 0;
+}
+
+.auto-toggle {
+  width: 100%;
+}
+
+.auto-toggle.danger {
+  background: #b42318;
+}
+
+.primary-action:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.status {
+  min-height: 42px;
+  border: 1px solid #d7ddce;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #fff;
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.status.loading {
+  border-color: #8fbbe0;
+  background: #eef7ff;
+}
+
+.status.success {
+  border-color: #9bd7b4;
+  background: #effaf3;
+}
+
+.status.error {
+  border-color: #f0a3a3;
+  background: #fff1f1;
+}
+
+.status.warning {
+  border-color: #f3c969;
+  background: #fff8e6;
+}
+
+.result-box {
+  border: 1px solid #d7ddce;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fff;
+}
+
+.answer-row {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+.muted,
+.confidence-line {
+  color: #667085;
+  font-size: 12px;
+}
+
+#answerText {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.confidence-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.warning {
+  color: #b45309;
+  font-weight: 700;
+}

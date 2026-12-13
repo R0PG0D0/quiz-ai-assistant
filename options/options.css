@@ -1,0 +1,160 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: #172033;
+  background: #f5f7f2;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.settings-shell {
+  width: min(920px, calc(100vw - 32px));
+  margin: 32px auto;
+}
+
+header {
+  margin-bottom: 20px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: 0;
+}
+
+p {
+  margin: 8px 0 0;
+  color: #667085;
+}
+
+.provider-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.provider-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid #d7ddce;
+  border-radius: 8px;
+  padding: 14px;
+  background: #fff;
+}
+
+.provider-card label {
+  grid-column: 1 / -1;
+  font-weight: 700;
+}
+
+.api-key,
+.local-field,
+.provider-card select,
+.numeric-grid input[type="number"] {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid #cfd8c7;
+  border-radius: 6px;
+  padding: 0 10px;
+  color: #172033;
+  background: #fff;
+  font-size: 14px;
+}
+
+.provider-card .backend-label {
+  margin-bottom: -4px;
+  font-size: 13px;
+  color: #475467;
+}
+
+.provider-card select {
+  grid-column: 1 / -1;
+}
+
+.provider-card .local-field {
+  grid-column: 1 / -1;
+}
+
+.test,
+.save-button {
+  min-height: 38px;
+  border: 0;
+  border-radius: 6px;
+  padding: 0 14px;
+  background: #2d5f88;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.test:disabled,
+.save-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.test-status {
+  grid-column: 1 / -1;
+  min-height: 18px;
+  color: #667085;
+  font-size: 13px;
+}
+
+.test-status.ok {
+  color: #16794c;
+}
+
+.test-status.error {
+  color: #b42318;
+}
+
+.numeric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.numeric-grid label {
+  display: grid;
+  gap: 8px;
+  color: #475467;
+  font-weight: 700;
+}
+
+.checkbox-field {
+  align-content: center;
+  grid-template-columns: 1fr auto;
+  min-height: 64px;
+  border: 1px solid #d7ddce;
+  border-radius: 8px;
+  padding: 0 12px;
+  background: #fff;
+}
+
+.checkbox-field input {
+  width: 22px;
+  height: 22px;
+  accent-color: #1f7a5c;
+}
+
+footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.save-button {
+  min-width: 110px;
+  background: #1f7a5c;
+}
+
+#saveStatus {
+  color: #16794c;
+  font-weight: 700;
+}

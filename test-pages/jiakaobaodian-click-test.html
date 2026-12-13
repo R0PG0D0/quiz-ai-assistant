@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <title>Jiakaobaodian Click Test</title>
+  </head>
+  <body>
+    <div class="com-mnks-question-detail">
+      <div class="detail-content">
+        <p class="timu-text"><span id="questionNumber">1</span>/4、测试题</p>
+        <div class="answer-w clearfix">
+          <div class="options-w left" data-q-index="0" data-ismul="false">
+            <p ref="answerclick" data-a-label="A">A、正确答案</p>
+            <p ref="answerclick" data-a-label="B">B、错误答案</p>
+            <p ref="answerclick" data-a-label="C">C、错误答案</p>
+            <p ref="answerclick" data-a-label="D">D、错误答案</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="com-mnks-datika">
+      <label><input type="checkbox" checked class="checkbox-next">答对自动下一题</label>
+      <button id="nextButton">下一题</button>
+    </div>
+    <script>
+      window.__contentListener = null;
+      window.chrome = {
+        runtime: {
+          onMessage: {
+            addListener(listener) {
+              window.__contentListener = listener;
+            }
+          }
+        }
+      };
+      let currentQuestion = 1;
+      const numberNode = document.getElementById("questionNumber");
+      const nextButton = document.getElementById("nextButton");
+      const optionsWrap = document.querySelector(".options-w");
+
+      function renderQuestion(number) {
+        currentQuestion = number;
+        numberNode.textContent = String(number);
+        optionsWrap.dataset.qIndex = String(number - 1);
+        document.querySelectorAll("p[data-a-label]").forEach((option) => {
+          option.className = "";
+          option.setAttribute("ref", "answerclick");
+        });
+      }
+
+      function goNext() {
+        renderQuestion(Math.min(currentQuestion + 1, 4));
+      }
+
+      nextButton.addEventListener("click", goNext);
+      document.querySelectorAll("p[data-a-label]").forEach((option) => {
+        option.addEventListener("click", () => {
+          option.classList.add("success");
+          if (document.querySelector(".checkbox-next").checked) {
+            setTimeout(goNext, 20);
+          }
+        });
+      });
+
+      window.__getTestState = () => ({
+        currentQuestion,
+        checkboxChecked: document.querySelector(".checkbox-next").checked,
+        selectedCount: document.querySelectorAll("p.success").length
+      });
+      window.__runClickAnswerTest = () => new Promise((resolve) => {
+        window.__contentListener(
+          {
+            action: "clickAnswer",
+            answerText: "A. 正确答案",
+            delay: 20,
+            restrictToCurrentQuestion: true,
+            currentQuestionNumber: 1
+          },
+          {},
+          (response) => setTimeout(() => resolve({
+            response,
+            state: window.__getTestState()
+          }), 80)
+        );
+      });
+      window.__runFullNextTest = async () => {
+        const clickAnswer = await window.__runClickAnswerTest();
+        const clickNext = await new Promise((resolve) => {
+          window.__contentListener(
+            {
+              action: "clickNext",
+              delay: 20,
+              strict: false,
+              currentQuestionNumber: 1
+            },
+            {},
+            (response) => setTimeout(() => resolve({
+              response,
+              state: window.__getTestState()
+            }), 80)
+          );
+        });
+        return { clickAnswer, clickNext };
+      };
+    </script>
+    <script src="../utils/domMatcher.js"></script>
+    <script src="../content.js"></script>
+    <script>
+      if (location.search.includes("autorun=1")) {
+        window.addEventListener("load", () => {
+          window.__runClickAnswerTest().then((result) => {
+            const passed = result.response?.success &&
+              result.state.currentQuestion === 1 &&
+              result.state.checkboxChecked === false &&
+              result.state.selectedCount === 1;
+            document.body.setAttribute("data-test-result", passed ? "pass" : "fail");
+            document.body.textContent = JSON.stringify({ passed, ...result });
+          });
+        });
+      }
+      if (location.search.includes("autorun=full")) {
+        window.addEventListener("load", () => {
+          window.__runFullNextTest().then((result) => {
+            const passed = result.clickAnswer.response?.success &&
+              result.clickAnswer.state.currentQuestion === 1 &&
+              result.clickAnswer.state.checkboxChecked === false &&
+              result.clickAnswer.state.selectedCount === 1 &&
+              result.clickNext.response?.success &&
+              result.clickNext.state.currentQuestion === 2;
+            document.body.setAttribute("data-test-result", passed ? "pass" : "fail");
+            document.body.textContent = JSON.stringify({ passed, ...result });
+          });
+        });
+      }
+    </script>
+  </body>
+</html>

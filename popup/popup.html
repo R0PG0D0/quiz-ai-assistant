@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI 答题助手</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="popup-shell">
+      <header class="top-bar">
+        <div>
+          <h1>AI 答题助手</h1>
+          <p id="providerHint">选择服务商后点击开始答题</p>
+        </div>
+        <button id="openOptions" class="icon-button" title="设置" aria-label="设置">⚙</button>
+      </header>
+
+      <label class="field-label" for="providerSelect">AI 服务商</label>
+      <select id="providerSelect" class="select">
+        <option value="local">本地 AI 模型</option>
+        <option value="qwen">Alibaba Qwen VL</option>
+      </select>
+
+      <button id="autoQuizToggle" class="primary-action auto-toggle">开始答题</button>
+
+      <section id="status" class="status idle">空闲</section>
+
+      <section class="result-box">
+        <div class="answer-row">
+          <span class="muted">进度</span>
+          <strong id="progressText">未开始</strong>
+        </div>
+        <div class="answer-row">
+          <span class="muted">答案</span>
+          <strong id="answerText">-</strong>
+        </div>
+        <div class="confidence-line">
+          <span id="confidenceText"></span>
+          <span id="warningText" class="warning"></span>
+        </div>
+      </section>
+
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

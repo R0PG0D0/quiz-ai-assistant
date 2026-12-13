@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI 答题助手设置</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main class="settings-shell">
+      <header>
+        <h1>AI 答题助手设置</h1>
+        <p>配置 API Key、匹配阈值、点击延迟和自动下一题。</p>
+      </header>
+
+      <section class="provider-grid">
+        <article class="provider-card" data-provider="local">
+          <label><input type="checkbox" class="enabled"> 启用本地 AI 模型</label>
+          <label class="backend-label" for="localBaseUrl">接口基础地址</label>
+          <input id="localBaseUrl" class="local-field" type="url" placeholder="http://127.0.0.1:1234/v1" spellcheck="false">
+          <label class="backend-label" for="localModel">模型名</label>
+          <input id="localModel" class="local-field" type="text" placeholder="填写本地服务中的模型名" spellcheck="false">
+          <label class="backend-label" for="localApiKey">API Key（可选）</label>
+          <input id="localApiKey" class="api-key" type="password" autocomplete="off" placeholder="本地服务需要时填写">
+          <button class="test" type="button">Test</button>
+          <span class="test-status"></span>
+        </article>
+
+        <article class="provider-card" data-provider="qwen">
+          <label><input type="checkbox" class="enabled"> 启用 Alibaba Qwen VL</label>
+          <label class="backend-label" for="qwenBackend">接口类型</label>
+          <select id="qwenBackend">
+            <option value="compatible">千问兼容接口（maas.qianwenaiapi.com）</option>
+            <option value="dashscope">阿里云 DashScope</option>
+          </select>
+          <input class="api-key" type="password" autocomplete="off" placeholder="Qwen VL API Key">
+          <button class="test" type="button">Test</button>
+          <span class="test-status"></span>
+        </article>
+      </section>
+
+      <section class="numeric-grid">
+        <label>
+          点击延迟（毫秒）
+          <input id="clickDelay" type="number" min="300" step="100" value="800">
+        </label>
+        <label>
+          匹配阈值
+          <input id="matchThreshold" type="number" min="0" max="1" step="0.05" value="0.5">
+        </label>
+        <label class="checkbox-field">
+          <span>自动下一题</span>
+          <input id="autoNext" type="checkbox">
+        </label>
+        <label>
+          下一题延迟（毫秒）
+          <input id="nextDelay" type="number" min="500" step="100" value="1000">
+        </label>
+      </section>
+
+      <footer>
+        <button id="save" class="save-button" type="button">保存</button>
+        <span id="saveStatus"></span>
+      </footer>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>
